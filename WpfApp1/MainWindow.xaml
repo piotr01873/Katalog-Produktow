@@ -66,7 +66,7 @@
                 <ComboBox x:Name="FiltrKategoriiComboBox" Width="120" 
                           VerticalAlignment="Center" Margin="10,0,0,0"/>
                 <ComboBox x:Name="SortowanieComboBox" Width="120" 
-                          VerticalAlignment="Center" Margin="10,0,0,0"/>
+                          VerticalAlignment="Center" Margin="10,0,0,0" SelectionChanged="SortowanieComboBox_SelectionChanged"/>
             </StackPanel>
             <ListBox x:Name="ListaProduktow" ItemsSource="{Binding produkty}" 
                  Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" 

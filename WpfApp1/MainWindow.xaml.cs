@@ -64,19 +64,28 @@ namespace KatalogProduktow4K
             DataContext = this;
             widok = CollectionViewSource.GetDefaultView(produkty);
             widok.Filter = PasujeDoFiltra;
+            FiltrKategoriiComboBox.ItemsSource = new string[] { "Wszystkie", "Elektronika", "Odzież", "Książki", "Meble" };
+            FiltrKategoriiComboBox.SelectedIndex = 0;
+            SortowanieComboBox.ItemsSource = new string[] { "Brak", "Alfabetycznie", "Cena rosnąco", "Cena malejąco" };
+            SortowanieComboBox.SelectedIndex = 0;
         }
 
         private bool PasujeDoFiltra(object o)
         {
             if (o is not Produkt p) return false;
             string szukanaNazwa = SzukajTextBox.Text.Trim().ToLower();
-            if (string.IsNullOrEmpty(szukanaNazwa)) return true;
-            return p.Nazwa.ToLower().Contains(szukanaNazwa);
+            bool nazwaPasuje = string.IsNullOrEmpty(szukanaNazwa) || p.Nazwa.ToLower().Contains(szukanaNazwa);
+            bool katergoriaPasuje = FiltrKategoriiComboBox.SelectedItem as string == "Wszystkie" || p.Kategoria == FiltrKategoriiComboBox.SelectedItem as string;
+            return nazwaPasuje && katergoriaPasuje;
         }
 
         private void SzukajTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
-            widok.Refresh();
+            widok?.Refresh();
+        }
+        private void FiltrKategoriiComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            widok?.Refresh();
         }
         private void Oblicz(object sender, RoutedEventArgs e)
         {
@@ -188,6 +197,29 @@ namespace KatalogProduktow4K
 
             MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
 
+        }
+
+        private void SortowanieComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (widok == null) return;
+            switch (SortowanieComboBox.SelectedItem as string)
+            {
+                case "Alfabetycznie":
+                    widok.SortDescriptions.Clear();
+                    widok.SortDescriptions.Add(new SortDescription(nameof(Produkt.Nazwa), ListSortDirection.Ascending));
+                    break;
+                case "Cena rosnąco":
+                    widok.SortDescriptions.Clear();
+                    widok.SortDescriptions.Add(new SortDescription(nameof(Produkt.Cena), ListSortDirection.Ascending));
+                    break;
+                case "Cena malejąco":
+                    widok.SortDescriptions.Clear();
+                    widok.SortDescriptions.Add(new SortDescription(nameof(Produkt.Cena), ListSortDirection.Descending));
+                    break;
+                default:
+                    widok.SortDescriptions.Clear();
+                    break;
+            }
         }
     }
 }
